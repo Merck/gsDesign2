@@ -377,9 +377,9 @@ gs_design_npe <- function(
   # use root finding on the difference from targeted power to find the needed
   # sample size inflation; the H1 result at the root comes back with it
   sol <- uniroot_result(
-    h1_power,
-    function(h1) 1 - beta - subset(h1, bound == "upper" & analysis == n_analysis)$probability,
-    c(min_x, max_x)
+    fn = h1_power,
+    obj = function(h1) 1 - beta - subset(h1, bound == "upper" & analysis == n_analysis)$probability,
+    interval = c(min_x, max_x)
   )
   inflation_factor <- sol$root
   ans_h1 <- sol$value

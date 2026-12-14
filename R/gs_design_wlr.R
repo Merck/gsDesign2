@@ -215,9 +215,9 @@ gs_design_wlr <- function(
       if (length(info_frac_by_time) == 1) {
         # search the analysis time when the input info_frac arrives
         ia <- uniroot_result(
-          function(x) ia_info(x, "time"),
-          function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
-          c(0.01, next_time), check.conv = FALSE
+          fn = function(x) ia_info(x, "time"),
+          obj = function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
+          interval = c(0.01, next_time), check.conv = FALSE
         )
         y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>
@@ -228,9 +228,9 @@ gs_design_wlr <- function(
       } else if (info_frac[n_analysis - i] > info_frac_by_time[n_analysis - i]) {
         # search the events when the input info_frac arrives
         ia <- uniroot_result(
-          function(x) ia_info(x, "event"),
-          function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
-          c(0.01, y$event[y$analysis == n_analysis - i + 1]), check.conv = FALSE
+          fn = function(x) ia_info(x, "event"),
+          obj = function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
+          interval = c(0.01, y$event[y$analysis == n_analysis - i + 1]), check.conv = FALSE
         )
         y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>

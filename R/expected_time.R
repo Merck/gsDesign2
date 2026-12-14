@@ -108,9 +108,9 @@ expected_time <- function(
     interval = c(.01, 100)) {
   # Perform uniroot AHR() over total_duration; `ans` is AHR() at the returned root
   ans <- uniroot_result(
-    function(x) cache_fun(ahr, enroll_rate, fail_rate, x, ratio),
-    function(res) res$event - target_event,
-    interval
+    fn = function(x) cache_fun(ahr, enroll_rate, fail_rate, x, ratio),
+    obj = function(res) res$event - target_event,
+    interval = interval
   )$value
   ans[, names(ans) != "n", drop = FALSE]
 }
