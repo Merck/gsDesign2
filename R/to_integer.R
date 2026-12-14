@@ -349,6 +349,13 @@ to_integer.gs_design <- function(x, round_up_final = TRUE, ratio = x$input$ratio
   }
 
   n_analysis <- length(x$analysis$analysis)
+  # One-sided designs may retain unused futility inputs.
+  if (!("lower" %in% x$bound$bound)) {
+    x$input$lower <- gs_b
+    x$input$lpar <- rep(-Inf, n_analysis)
+    x$input$test_lower <- FALSE
+  }
+
   multiply_factor <- ratio + 1
 
   if (!is_rd) {

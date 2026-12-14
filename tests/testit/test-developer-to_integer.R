@@ -1,3 +1,9 @@
+assert("to_integer.gs_design preserves upper-only bounds", {
+  x <- gs_design_ahr()
+  xi <- to_integer(x)
+  (xi$bound$bound %==% x$bound$bound)
+})
+
 assert("The IA nominal p-value is the same as the IA alpha spending.", {
   x <- gs_design_ahr(
     upper = gs_spending_bound,
