@@ -2,6 +2,12 @@
 
 ## gsDesign2 1.3.0
 
+- [`to_integer()`](https://merck.github.io/gsDesign2/reference/to_integer.md)
+  now preserves upper-only designs instead of introducing a lower
+  (futility) bound when converting single-analysis designs such as
+  [`gs_design_ahr()`](https://merck.github.io/gsDesign2/reference/gs_design_ahr.md)
+  to integer sample sizes and event counts
+  ([\#691](https://github.com/Merck/gsDesign2/issues/691)).
 - [`gs_update_ahr()`](https://merck.github.io/gsDesign2/reference/gs_update_ahr.md)
   no longer reports sample size (`n`) in updated analysis tables or
   their default summaries, consistent with `gsDesign`
