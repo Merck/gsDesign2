@@ -186,7 +186,6 @@ gs_design_combo <- function(
   # Find sample size and bound
   sample_size <- max(info$n)
   n0 <- 0
-  prob <- NULL
   while ((abs(sample_size - n0)) > 1e-2) {
     n0 <- sample_size
 
