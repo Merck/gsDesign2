@@ -110,7 +110,7 @@ expected_time <- function(
   ans <- uniroot_result(
     fn = function(x) cache_fun(ahr, enroll_rate, fail_rate, x, ratio),
     obj = function(res) res$event - target_event,
-    interval = interval
+    interval = interval, check.conv = TRUE
   )$value
   ans[, names(ans) != "n", drop = FALSE]
 }

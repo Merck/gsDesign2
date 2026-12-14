@@ -92,7 +92,7 @@ cache_fun <- function(fun, ...) {
 # called as `fn(x, <fn_pars>)` and `obj()` extracts the scalar to solve. Results
 # are stored per evaluated `x`, so the root's result is a lookup, not a re-evaluation.
 # `...` goes to uniroot() (e.g., tol, maxiter); formals after `...` need exact names.
-uniroot_result <- function(..., fn, obj, interval, fn_pars = list(), extendInt = "no", check.conv = TRUE) {
+uniroot_result <- function(..., fn, obj, interval, fn_pars = list()) {
   store <- new.env(parent = emptyenv())
   key <- function(x) sprintf("%a", x) # exact double key
   g <- function(x) {
@@ -101,7 +101,7 @@ uniroot_result <- function(..., fn, obj, interval, fn_pars = list(), extendInt =
     obj(res)
   }
   root <- tryCatch(
-    uniroot(g, interval, extendInt = extendInt, check.conv = check.conv)$root,
+    uniroot(g, interval, ...)$root,
     error = function(e) stop("solution not found (", e$message, ")")
   )
   value <- store[[key(root)]]

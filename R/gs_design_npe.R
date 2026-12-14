@@ -379,7 +379,7 @@ gs_design_npe <- function(
   sol <- uniroot_result(
     fn = h1_power,
     obj = function(h1) 1 - beta - subset(h1, bound == "upper" & analysis == n_analysis)$probability,
-    interval = c(min_x, max_x)
+    interval = c(min_x, max_x), check.conv = TRUE
   )
   inflation_factor <- sol$root
   ans_h1 <- sol$value
