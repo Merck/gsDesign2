@@ -160,18 +160,11 @@ gs_design_wlr <- function(
                    interval = interval) |>
     dplyr::select(-c(n, delta, sigma2))
 
-  # get the FA events given the FA analysis time
-  final_event <- y$event[nrow(y)]
-
   # calculate the FA info according to different info_scale
   # calculate the info_frac of planned analysis time provided by `analysis_time`
-  if(info_scale %in% c("h0_info", "h0_h1_info")) {
-    final_info <- max(y$info0)
-    info_frac_by_time <- y$info0 / final_info
-  } else {
-    final_info <- max(y$info)
-    info_frac_by_time <- y$info / final_info
-  }
+  info_col <- if (info_scale %in% c("h0_info", "h0_h1_info")) "info0" else "info"
+  final_info <- max(y[[info_col]])
+  info_frac_by_time <- y[[info_col]] / final_info
 
   # if it is info frac driven group sequential design
   # relabel the analysis to FA, and back calculate IAs from FA
@@ -197,10 +190,7 @@ gs_design_wlr <- function(
   }
 
   # info fraction of an interim analysis, relative to the final analysis
-  info_frac_of <- function(y_ia) {
-    i <- if (info_scale %in% c("h0_info", "h0_h1_info")) "info0" else "info"
-    y_ia[[i]] / final_info
-  }
+  info_frac_of <- function(y_ia) y_ia[[info_col]] / final_info
 
   # if it is calendar time driven design,
   # e.g., info_frac = NULL, analysis_time = c(12, 14, 36)
@@ -210,34 +200,24 @@ gs_design_wlr <- function(
     # if info_frac != NULL
     if_indx <- info_frac[1:(n_analysis - 1)]
     for (i in seq_along(if_indx)) {
-      # if it is info frac driven design with a known study duration,
-      # e.g., info_frac = 1:3/3, analysis_time = 36
-      if (length(info_frac_by_time) == 1) {
-        # search the analysis time when the input info_frac arrives
+      target <- info_frac[n_analysis - i]
+      # if info frac driven with a known study duration, e.g., info_frac = 1:3/3,
+      # analysis_time = 36: search the analysis time. If driven by both info frac
+      # and analysis time, e.g., info_frac = 1:3/2, analysis_time = c(12, 24, 36):
+      # search the event count when the input info_frac arrives.
+      by_time <- length(info_frac_by_time) == 1
+      if (by_time || target > info_frac_by_time[n_analysis - i]) {
+        by <- if (by_time) "time" else "event"
+        upper <- if (by_time) next_time else y$event[y$analysis == n_analysis - i + 1]
         ia <- uniroot_result(
-          fn = function(x) ia_info(x, "time"),
-          obj = function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
-          interval = c(0.01, next_time)
+          fn = function(x) ia_info(x, by),
+          obj = function(y_ia) info_frac_of(y_ia) - target,
+          interval = c(0.01, upper)
         )
         y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>
           dplyr::mutate(theta = -log(ahr), analysis = n_analysis - i)
-        y <- dplyr::bind_rows(y_ia, y)
-      # if it is driven by both info frac and analysis time,
-      # e.g., info_frac = 1:3/2, analysis_time = c(12, 24, 36)
-      } else if (info_frac[n_analysis - i] > info_frac_by_time[n_analysis - i]) {
-        # search the events when the input info_frac arrives
-        ia <- uniroot_result(
-          fn = function(x) ia_info(x, "event"),
-          obj = function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
-          interval = c(0.01, y$event[y$analysis == n_analysis - i + 1])
-        )
-        y_ia <- ia$value |>
-          dplyr::select(-c(n, delta, sigma2)) |>
-          dplyr::mutate(theta = -log(ahr), analysis = n_analysis - i)
-
-        y_exclude_ia <- y |>  filter(analysis != n_analysis - i)
-        y <- dplyr::bind_rows(y_ia, y_exclude_ia)
+        y <- dplyr::bind_rows(y_ia, y |> filter(analysis != n_analysis - i))
       }
 
       next_time <- y$time[y$analysis == n_analysis - i]
@@ -252,13 +232,8 @@ gs_design_wlr <- function(
   #      adjust theta1 and info1             #
   #      by h1 spending or not               #
   # ---------------------------------------- #
-  if (h1_spending) {
-    theta1 <- y$theta
-    info1 <- y$info
-  } else {
-    theta1 <- 0
-    info1 <- y$info0
-  }
+  theta1 <- if (h1_spending) y$theta else 0
+  info1 <- if (h1_spending) y$info else y$info0
 
   # ---------------------------------------- #
   #      calculate the design with known     #
