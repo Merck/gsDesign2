@@ -359,13 +359,9 @@ gs_design_npe <- function(
     min_x <- micro_x
   }
 
-  ans_h1 <- NULL
-
-  # use gs_power_npe() to compute difference from targeted power for a given
-  # sample size inflation factor
-  errbeta <- function(x) {
-    # calculate the probability under H1
-    ans_h1 <<- cache_fun(
+  # calculate the H1 probability for a given sample size inflation factor
+  h1_power <- function(x) {
+    cache_fun(
       gs_power_npe,
       theta = theta, theta0 = theta0, theta1 = theta1,
       info = info * x, info0 = info0 * x, info1 = info1 * x,
@@ -376,7 +372,12 @@ gs_design_npe <- function(
       harm = harm, hpar = hpar, test_harm = test_harm,
       r = r, tol = tol
     )
-    power <- subset(ans_h1, bound == "upper" & analysis == n_analysis)$probability
+  }
+
+  # use gs_power_npe() to compute difference from targeted power for a given
+  # sample size inflation factor
+  errbeta <- function(x) {
+    power <- subset(h1_power(x), bound == "upper" & analysis == n_analysis)$probability
     1 - beta - power
   }
 
@@ -386,6 +387,9 @@ gs_design_npe <- function(
     uniroot(errbeta, lower = min_x, upper = max_x, check.conv = TRUE)$root,
     error = function(e) stop("solution not found (", e$message, ")")
   )
+
+  # uniroot's last evaluation is not necessarily the root, so recompute H1 at root
+  ans_h1 <- h1_power(inflation_factor)
 
   # Return the output ----
   # calculate the probability under H0

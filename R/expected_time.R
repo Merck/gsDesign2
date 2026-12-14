@@ -106,17 +106,18 @@ expected_time <- function(
     target_event = 150,
     ratio = 1,
     interval = c(.01, 100)) {
-  ans <- NULL
   # calculate the difference between the targeted number of events and the
   # accumulated events at time `x`
   event_diff <- function(x) {
-    ans <<- cache_fun(ahr, enroll_rate, fail_rate, x, ratio)
-    ans$event - target_event
+    cache_fun(ahr, enroll_rate, fail_rate, x, ratio)$event - target_event
   }
 
   # Perform uniroot AHR() over total_duration ----
-  tryCatch(uniroot(event_diff, interval, check.conv = TRUE), error = function(e) {
+  root <- tryCatch(uniroot(event_diff, interval, check.conv = TRUE)$root, error = function(e) {
     stop("solution not found (", e$message, ")")
   })
+
+  # uniroot's last evaluation is not necessarily the root, so recompute at root
+  ans <- cache_fun(ahr, enroll_rate, fail_rate, root, ratio)
   ans[, names(ans) != "n", drop = FALSE]
 }

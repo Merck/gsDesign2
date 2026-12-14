@@ -204,17 +204,21 @@ gs_design_combo <- function(
       ...
     )
 
-    # calculate the difference between the derived power and the targeted power
-    # (1 - beta), based on the provided sample size, upper and lower boundaries,
-    # and treatment effect
-    get_combo_power <- function(n, ...) {
-      # Probability Cross Boundary
-      prob <<- cache_fun(
+    # Probability Cross Boundary at sample size `n`
+    combo_prob <- function(n, ...) {
+      cache_fun(
         gs_prob_combo,
         upper_bound = bound$upper, lower_bound = bound$lower,
         analysis = info_fh$analysis, theta = theta_fh * sqrt(n),
         corr = corr_fh, algorithm = algorithm, ...
       )
+    }
+
+    # calculate the difference between the derived power and the targeted power
+    # (1 - beta), based on the provided sample size, upper and lower boundaries,
+    # and treatment effect
+    get_combo_power <- function(n, ...) {
+      prob <- combo_prob(n, ...)
       max(subset(prob, bound == "upper")$probability) - (1 - beta)
     }
 
@@ -222,6 +226,9 @@ gs_design_combo <- function(
       get_combo_power, c(1, n_upper_bound), ..., extendInt = "yes"
     )
     sample_size <- sample_size_results$root
+
+    # recompute at root: uniroot's last evaluation is not necessarily the root
+    prob <- combo_prob(sample_size, ...)
   }
 
   # Probability Cross Boundary under Null

@@ -186,27 +186,21 @@ gs_design_wlr <- function(
   # ---------------------------------------- #
   next_time <- max(analysis_time)
 
-  y_ia <- NULL
-  # utility function to find the analysis time to get the planned/input info_frac
-  find_time_by_info_frac <- function(x, input_info_frac) {
-    y_ia <<- cache_fun(
-      gs_info_wlr, enroll_rate, fail_rate, ratio, event = NULL,
-      analysis_time = x, weight, approx, interval = c(.01, next_time)
+  # info at an interim given by analysis time (`by = "time"`) or event count (`by = "event"`)
+  ia_info <- function(x, by) {
+    cache_fun(
+      gs_info_wlr, enroll_rate, fail_rate, ratio,
+      event = if (by == "event") x,
+      analysis_time = if (by == "time") x,
+      weight, approx, interval = c(.01, next_time)
     )
-    i <- if (info_scale %in% c("h0_info", "h0_h1_info")) "info0" else "info"
-    frac <- y_ia[[i]] / final_info
-    frac - input_info_frac
   }
 
-  # utility function to find the event to get the planned/input info_frac
-  find_event_by_info_frac <- function(x, input_info_frac) {
-    y_ia <<- cache_fun(
-      gs_info_wlr, enroll_rate, fail_rate, ratio, event = x,
-      analysis_time = NULL, weight, approx, interval = c(.01, next_time)
-    )
+  # utility function to find the analysis time / event count giving the planned/input info_frac
+  info_frac_gap <- function(x, input_info_frac, by) {
+    y_ia <- ia_info(x, by)
     i <- if (info_scale %in% c("h0_info", "h0_h1_info")) "info0" else "info"
-    frac <- y_ia[[i]] / final_info
-    frac - input_info_frac
+    y_ia[[i]] / final_info - input_info_frac
   }
 
   # if it is calendar time driven design,
@@ -221,11 +215,12 @@ gs_design_wlr <- function(
       # e.g., info_frac = 1:3/3, analysis_time = 36
       if (length(info_frac_by_time) == 1) {
         # search the analysis time when the input info_frac arrives
-        ia_time <- uniroot(find_time_by_info_frac,
+        ia_time <- uniroot(info_frac_gap,
                            interval = c(0.01, next_time),
-                           input_info_frac = info_frac[n_analysis - i])$root
+                           input_info_frac = info_frac[n_analysis - i], by = "time")$root
 
-        y_ia <- y_ia |>
+        # recompute at root: uniroot's last evaluation is not necessarily the root
+        y_ia <- ia_info(ia_time, "time") |>
           dplyr::select(-c(n, delta, sigma2)) |>
           dplyr::mutate(theta = -log(ahr), analysis = n_analysis - i)
         y <- dplyr::bind_rows(y_ia, y)
@@ -233,11 +228,12 @@ gs_design_wlr <- function(
       # e.g., info_frac = 1:3/2, analysis_time = c(12, 24, 36)
       } else if (info_frac[n_analysis - i] > info_frac_by_time[n_analysis - i]) {
         # search the events when the input info_frac arrives
-        ia_event <- uniroot(find_event_by_info_frac,
+        ia_event <- uniroot(info_frac_gap,
                            interval = c(0.01, y$event[y$analysis == n_analysis - i + 1]),
-                           input_info_frac = info_frac[n_analysis - i])$root
+                           input_info_frac = info_frac[n_analysis - i], by = "event")$root
 
-        y_ia <- y_ia |>
+        # recompute at root: uniroot's last evaluation is not necessarily the root
+        y_ia <- ia_info(ia_event, "event") |>
           dplyr::select(-c(n, delta, sigma2)) |>
           dplyr::mutate(theta = -log(ahr), analysis = n_analysis - i)
 
