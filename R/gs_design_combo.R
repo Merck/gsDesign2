@@ -219,7 +219,7 @@ gs_design_combo <- function(
       obj = function(prob) max(subset(prob, bound == "upper")$probability) - (1 - beta),
       interval = c(1, n_upper_bound),
       fn_pars = list(...),
-      extendInt = "yes", check.conv = FALSE
+      extendInt = "yes"
     )
     sample_size <- sol$root
     prob <- sol$value

@@ -217,7 +217,7 @@ gs_design_wlr <- function(
         ia <- uniroot_result(
           fn = function(x) ia_info(x, "time"),
           obj = function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
-          interval = c(0.01, next_time), check.conv = FALSE
+          interval = c(0.01, next_time)
         )
         y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>
@@ -230,7 +230,7 @@ gs_design_wlr <- function(
         ia <- uniroot_result(
           fn = function(x) ia_info(x, "event"),
           obj = function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
-          interval = c(0.01, y$event[y$analysis == n_analysis - i + 1]), check.conv = FALSE
+          interval = c(0.01, y$event[y$analysis == n_analysis - i + 1])
         )
         y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>
