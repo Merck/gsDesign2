@@ -134,7 +134,6 @@ oneSided <- gsSurv(
   sfu = upar$sf, sfupar = upar$param,
 )
 oneSided |> gsBoundSummary()
-#> Method: LachinFoulkes 
 #>     Analysis              Value Efficacy
 #>    IA 1: 35%                  Z   3.6128
 #>       N: 356        p (1-sided)   0.0002
@@ -160,7 +159,7 @@ approximately 6 digits with precision parameters chosen (`r=32`,
 ``` r
 
 one_sided$bound$z - oneSided$upper$bound
-#> [1] -1.349247e-07  9.218238e-07  3.514185e-07
+#> [1] -1.349247e-07  5.740046e-07  3.668889e-07
 ```
 
 ### Example 2: Symmetric 2-sided design
@@ -214,7 +213,6 @@ Symmetric <-
     sfu = upar$sf, sfupar = upar$param
   )
 Symmetric |> gsBoundSummary()
-#> Method: LachinFoulkes 
 #>     Analysis              Value Efficacy Futility
 #>    IA 1: 35%                  Z   3.6128  -3.6128
 #>       N: 356        p (1-sided)   0.0002   0.0002
@@ -300,7 +298,6 @@ asymmetricBinding <- gsSurv(
   sfu = upar$sf, sfupar = upar$param, sfl = lpar$sf, sflpar = lpar$param
 )
 asymmetricBinding |> gsBoundSummary()
-#> Method: LachinFoulkes 
 #>     Analysis              Value Efficacy Futility
 #>    IA 1: 35%                  Z   3.6128   0.1436
 #>       N: 380        p (1-sided)   0.0002   0.4429
@@ -328,9 +325,9 @@ order to get convergence.
 ``` r
 
 dplyr::filter(asymmetric_binding$bound, bound == "upper")$z - asymmetricBinding$upper$bound
-#> [1] -1.349247e-07  2.505868e-04  6.494307e-03
+#> [1] -1.349247e-07  2.505866e-04  6.494303e-03
 dplyr::filter(asymmetric_binding$bound, bound == "lower")$z - asymmetricBinding$lower$bound
-#> [1] -0.028033946 -0.026708784  0.006494307
+#> [1] -0.028033926 -0.026708771  0.006494303
 ```
 
 ### Example 4: Asymmetric 2-sided design with \\\beta\\-spending and non-binding futility bound
@@ -386,7 +383,6 @@ asymmetricNonBinding <- gsSurv(
   sfu = upar$sf, sfupar = upar$param, sfl = lpar$sf, sflpar = lpar$param
 )
 asymmetricNonBinding |> gsBoundSummary()
-#> Method: LachinFoulkes 
 #>     Analysis              Value Efficacy Futility
 #>    IA 1: 35%                  Z   3.6128   0.1860
 #>       N: 398        p (1-sided)   0.0002   0.4262
@@ -411,9 +407,9 @@ of accuracy.
 ``` r
 
 dplyr::filter(asymmetric_nonbinding$bound, bound == "upper")$z - asymmetricNonBinding$upper$bound
-#> [1] -1.349247e-07  9.218238e-07  3.514185e-07
+#> [1] -1.349247e-07  5.740046e-07  3.668889e-07
 dplyr::filter(asymmetric_nonbinding$bound, bound == "lower")$z - asymmetricNonBinding$lower$bound
-#> [1] -3.267431e-02 -3.311079e-02  3.514185e-07
+#> [1] -3.267429e-02 -3.311078e-02  3.668889e-07
 ```
 
 ### Example 5: Asymmetric 2-sided design with null hypothesis spending and binding futility bound
@@ -474,7 +470,6 @@ asymmetricSafetyBinding <- gsSurv(
   sfu = upar$sf, sfupar = upar$param, sfl = lpar$sf, sflpar = lpar$param
 )
 asymmetricSafetyBinding |> gsBoundSummary()
-#> Method: LachinFoulkes 
 #>     Analysis              Value Efficacy Futility
 #>    IA 1: 35%                  Z   3.6128  -0.7271
 #>       N: 356        p (1-sided)   0.0002   0.7664
@@ -562,7 +557,6 @@ asymmetricSafetyNonBinding <- gsSurv(
   sfu = upar$sf, sfupar = upar$param, sfl = lpar$sf, sflpar = lpar$param
 )
 asymmetricSafetyBinding |> gsBoundSummary()
-#> Method: LachinFoulkes 
 #>     Analysis              Value Efficacy Futility
 #>    IA 1: 35%                  Z   3.6128  -0.7271
 #>       N: 356        p (1-sided)   0.0002   0.7664

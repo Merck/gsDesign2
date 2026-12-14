@@ -42,6 +42,17 @@
   now retains the harm boundary (`harm`, `hpar`, `test_harm`) when
   converting an AHR group sequential design to integer events, instead
   of silently dropping it.
+- [`expected_time()`](https://merck.github.io/gsDesign2/reference/expected_time.md),
+  [`gs_design_npe()`](https://merck.github.io/gsDesign2/reference/gs_power_design_npe.md),
+  [`gs_design_wlr()`](https://merck.github.io/gsDesign2/reference/gs_design_wlr.md),
+  and
+  [`gs_design_combo()`](https://merck.github.io/gsDesign2/reference/gs_design_combo.md)
+  now return results at the root found by
+  [`uniroot()`](https://rdrr.io/r/stats/uniroot.html). R-devel’s
+  [`uniroot()`](https://rdrr.io/r/stats/uniroot.html) no longer
+  re-evaluates the function at the root, so these functions could return
+  values for the last trial point instead
+  ([\#690](https://github.com/Merck/gsDesign2/issues/690)).
 
 ### Major changes
 
