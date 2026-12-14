@@ -6,6 +6,7 @@
 - `ppwe()` gains `stratum` and `stratum_prev` arguments, so it can compute the marginal (population-level) survival or CDF of a *stratified* piecewise exponential distribution, as the prevalence-weighted mixture of the per-stratum curves. A mixture of exponentials is not exponential, so the marginal curve has to be averaged on the survival scale instead of by pooling the per-stratum failure rates (#680, thanks to @yihui).
 - The objects returned by `gs_design_npe()` and `gs_power_npe()` are now assigned a unique class.
 - `to_integer()` now retains the harm boundary (`harm`, `hpar`, `test_harm`) when converting an AHR group sequential design to integer events, instead of silently dropping it.
+- `expected_time()`, `gs_design_npe()`, `gs_design_wlr()`, and `gs_design_combo()` now return results at the root found by `uniroot()`. R-devel's `uniroot()` no longer re-evaluates the function at the root, so these functions could return values for the last trial point instead (#690).
 
 ## Major changes
 
