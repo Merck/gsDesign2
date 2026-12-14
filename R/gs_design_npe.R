@@ -378,7 +378,7 @@ gs_design_npe <- function(
   # sample size inflation; the H1 result at the root comes back with it
   sol <- uniroot_result(
     fn = h1_power,
-    obj = function(h1) 1 - beta - subset(h1, bound == "upper" & analysis == n_analysis)$probability,
+    obj = function(h1) power_gap(h1, beta, n_analysis),
     interval = c(min_x, max_x), check.conv = TRUE
   )
   inflation_factor <- sol$root
@@ -418,4 +418,9 @@ gs_design_npe <- function(
   class(ans) <- c("gs_design_npe", class(ans))
 
   return(ans)
+}
+
+# shortfall of upper-bound power at the final analysis from targeted power (zero at target)
+power_gap <- function(h1, beta, n_analysis) {
+  1 - beta - subset(h1, bound == "upper" & analysis == n_analysis)$probability
 }
