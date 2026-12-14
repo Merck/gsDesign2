@@ -208,11 +208,11 @@ gs_design_wlr <- function(
       by_time <- length(info_frac_by_time) == 1
       if (by_time || target > info_frac_by_time[n_analysis - i]) {
         by <- if (by_time) "time" else "event"
-        upper <- if (by_time) next_time else y$event[y$analysis == n_analysis - i + 1]
+        search_max <- if (by_time) next_time else y$event[y$analysis == n_analysis - i + 1]
         ia <- uniroot_result(
           fn = function(x) ia_info(x, by),
           obj = function(y_ia) info_frac_of(y_ia) - target,
-          interval = c(0.01, upper)
+          interval = c(0.01, search_max)
         )
         y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>
