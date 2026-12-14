@@ -374,22 +374,15 @@ gs_design_npe <- function(
     )
   }
 
-  # use gs_power_npe() to compute difference from targeted power for a given
-  # sample size inflation factor
-  errbeta <- function(x) {
-    power <- subset(h1_power(x), bound == "upper" & analysis == n_analysis)$probability
-    1 - beta - power
-  }
-
-  # use root finding with the above function to find needed sample size
-  # inflation to achieve the desired power
-  inflation_factor <- tryCatch(
-    uniroot(errbeta, lower = min_x, upper = max_x, check.conv = TRUE)$root,
-    error = function(e) stop("solution not found (", e$message, ")")
+  # use root finding on the difference from targeted power to find the needed
+  # sample size inflation; the H1 result at the root comes back with it
+  sol <- uniroot_result(
+    h1_power,
+    function(h1) 1 - beta - subset(h1, bound == "upper" & analysis == n_analysis)$probability,
+    c(min_x, max_x)
   )
-
-  # uniroot's last evaluation is not necessarily the root, so recompute H1 at root
-  ans_h1 <- h1_power(inflation_factor)
+  inflation_factor <- sol$root
+  ans_h1 <- sol$value
 
   # Return the output ----
   # calculate the probability under H0

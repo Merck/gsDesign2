@@ -196,11 +196,10 @@ gs_design_wlr <- function(
     )
   }
 
-  # utility function to find the analysis time / event count giving the planned/input info_frac
-  info_frac_gap <- function(x, input_info_frac, by) {
-    y_ia <- ia_info(x, by)
+  # info fraction of an interim analysis, relative to the final analysis
+  info_frac_of <- function(y_ia) {
     i <- if (info_scale %in% c("h0_info", "h0_h1_info")) "info0" else "info"
-    y_ia[[i]] / final_info - input_info_frac
+    y_ia[[i]] / final_info
   }
 
   # if it is calendar time driven design,
@@ -215,12 +214,12 @@ gs_design_wlr <- function(
       # e.g., info_frac = 1:3/3, analysis_time = 36
       if (length(info_frac_by_time) == 1) {
         # search the analysis time when the input info_frac arrives
-        ia_time <- uniroot(info_frac_gap,
-                           interval = c(0.01, next_time),
-                           input_info_frac = info_frac[n_analysis - i], by = "time")$root
-
-        # recompute at root: uniroot's last evaluation is not necessarily the root
-        y_ia <- ia_info(ia_time, "time") |>
+        ia <- uniroot_result(
+          function(x) ia_info(x, "time"),
+          function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
+          c(0.01, next_time), check.conv = FALSE
+        )
+        y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>
           dplyr::mutate(theta = -log(ahr), analysis = n_analysis - i)
         y <- dplyr::bind_rows(y_ia, y)
@@ -228,12 +227,12 @@ gs_design_wlr <- function(
       # e.g., info_frac = 1:3/2, analysis_time = c(12, 24, 36)
       } else if (info_frac[n_analysis - i] > info_frac_by_time[n_analysis - i]) {
         # search the events when the input info_frac arrives
-        ia_event <- uniroot(info_frac_gap,
-                           interval = c(0.01, y$event[y$analysis == n_analysis - i + 1]),
-                           input_info_frac = info_frac[n_analysis - i], by = "event")$root
-
-        # recompute at root: uniroot's last evaluation is not necessarily the root
-        y_ia <- ia_info(ia_event, "event") |>
+        ia <- uniroot_result(
+          function(x) ia_info(x, "event"),
+          function(y_ia) info_frac_of(y_ia) - info_frac[n_analysis - i],
+          c(0.01, y$event[y$analysis == n_analysis - i + 1]), check.conv = FALSE
+        )
+        y_ia <- ia$value |>
           dplyr::select(-c(n, delta, sigma2)) |>
           dplyr::mutate(theta = -log(ahr), analysis = n_analysis - i)
 

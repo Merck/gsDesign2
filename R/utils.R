@@ -88,6 +88,26 @@ cache_fun <- function(fun, ...) {
   res
 }
 
+# uniroot() that also returns the callback result at the returned root. `fn(x, ...)`
+# gives the full result for `x`, and `obj()` extracts the scalar to solve. Results
+# are stored per evaluated `x`, so the root's result is a lookup, not a re-evaluation.
+uniroot_result <- function(fn, obj, interval, ..., extendInt = "no", check.conv = TRUE) {
+  store <- new.env(parent = emptyenv())
+  key <- function(x) sprintf("%a", x) # exact double key
+  g <- function(x) {
+    res <- fn(x, ...)
+    store[[key(x)]] <- res
+    obj(res)
+  }
+  root <- tryCatch(
+    uniroot(g, interval, extendInt = extendInt, check.conv = check.conv)$root,
+    error = function(e) stop("solution not found (", e$message, ")")
+  )
+  value <- store[[key(root)]]
+  if (is.null(value)) stop("uniroot_result(): root was not evaluated by `fn`")
+  list(root = root, value = value)
+}
+
 # Prune a hash table when it grows too large. We use a pure entry-count limit
 # because object.size() is both slow (~2ms) and wildly inaccurate for our use
 # case: it overcounts by ~600x for gs_power_npe entries because it walks into
