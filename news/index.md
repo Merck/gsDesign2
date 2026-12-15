@@ -2,23 +2,37 @@
 
 ## gsDesign2 1.3.0
 
+- [`gs_power_ahr()`](https://merck.github.io/gsDesign2/reference/gs_power_ahr.md)
+  now calculates the spending time as
+  [`gs_design_ahr()`](https://merck.github.io/gsDesign2/reference/gs_design_ahr.md)
+  does and returns it in the column `spending_time` in the bounds table.
+  Furthermore,
+  [`to_integer()`](https://merck.github.io/gsDesign2/reference/to_integer.md)
+  no longer removes the column `spending_time` from the bounds table
+  ([\#688](https://github.com/Merck/gsDesign2/issues/688), thanks to
+  [@jdblischak](https://github.com/jdblischak)).
 - [`to_integer()`](https://merck.github.io/gsDesign2/reference/to_integer.md)
   now preserves upper-only designs instead of introducing a lower
   (futility) bound when converting single-analysis designs such as
   [`gs_design_ahr()`](https://merck.github.io/gsDesign2/reference/gs_design_ahr.md)
   to integer sample sizes and event counts
-  ([\#691](https://github.com/Merck/gsDesign2/issues/691)).
+  ([\#691](https://github.com/Merck/gsDesign2/issues/691), thanks to
+  [@LittleBeannie](https://github.com/LittleBeannie)).
 - [`gs_update_ahr()`](https://merck.github.io/gsDesign2/reference/gs_update_ahr.md)
   no longer reports sample size (`n`) in updated analysis tables or
   their default summaries, consistent with `gsDesign`
-  ([\#677](https://github.com/Merck/gsDesign2/issues/677)).
+  ([\#677](https://github.com/Merck/gsDesign2/issues/677), thanks to
+  [@LittleBeannie](https://github.com/LittleBeannie)).
 - [`gs_update_ahr()`](https://merck.github.io/gsDesign2/reference/gs_update_ahr.md)
   gains `test_upper`, `test_lower`, and `test_harm` arguments so that
   the boundaries tested at each analysis can be changed when updating a
   design. It now also carries the harm bound through the update, drops
   bounds that are not tested at an analysis, and supports changing the
   number of analyses (taken from `event_tbl`) so the updated monitoring
-  schedule can differ from the original design.
+  schedule can differ from the original design
+  ([\#676](https://github.com/Merck/gsDesign2/issues/676), thanks to
+  [@yihui](https://github.com/yihui) and
+  [@LittleBeannie](https://github.com/LittleBeannie)).
 - [`gs_update_ahr()`](https://merck.github.io/gsDesign2/reference/gs_update_ahr.md)
   no longer errors with “missing value where TRUE/FALSE needed” when an
   analysis is added beyond the original design and a boundary is a fixed
@@ -43,11 +57,14 @@
   [`gs_design_npe()`](https://merck.github.io/gsDesign2/reference/gs_power_design_npe.md)
   and
   [`gs_power_npe()`](https://merck.github.io/gsDesign2/reference/gs_power_design_npe.md)
-  are now assigned a unique class.
+  are now assigned a unique class
+  ([\#671](https://github.com/Merck/gsDesign2/issues/671), thanks to
+  [@jdblischak](https://github.com/jdblischak)).
 - [`to_integer()`](https://merck.github.io/gsDesign2/reference/to_integer.md)
   now retains the harm boundary (`harm`, `hpar`, `test_harm`) when
   converting an AHR group sequential design to integer events, instead
-  of silently dropping it.
+  of silently dropping it (673, thanks to
+  [@yihui](https://github.com/yihui)).
 - [`expected_time()`](https://merck.github.io/gsDesign2/reference/expected_time.md),
   [`gs_design_npe()`](https://merck.github.io/gsDesign2/reference/gs_power_design_npe.md),
   [`gs_design_wlr()`](https://merck.github.io/gsDesign2/reference/gs_design_wlr.md),
@@ -58,7 +75,8 @@
   [`uniroot()`](https://rdrr.io/r/stats/uniroot.html) no longer
   re-evaluates the function at the root, so these functions could return
   values for the last trial point instead
-  ([\#690](https://github.com/Merck/gsDesign2/issues/690)).
+  ([\#690](https://github.com/Merck/gsDesign2/issues/690), thanks to
+  [@yihui](https://github.com/yihui)).
 
 ### Major changes
 
