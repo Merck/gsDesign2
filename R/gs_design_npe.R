@@ -359,13 +359,9 @@ gs_design_npe <- function(
     min_x <- micro_x
   }
 
-  ans_h1 <- NULL
-
-  # use gs_power_npe() to compute difference from targeted power for a given
-  # sample size inflation factor
-  errbeta <- function(x) {
-    # calculate the probability under H1
-    ans_h1 <<- cache_fun(
+  # calculate the H1 probability for a given sample size inflation factor
+  h1_power <- function(x) {
+    cache_fun(
       gs_power_npe,
       theta = theta, theta0 = theta0, theta1 = theta1,
       info = info * x, info0 = info0 * x, info1 = info1 * x,
@@ -376,16 +372,17 @@ gs_design_npe <- function(
       harm = harm, hpar = hpar, test_harm = test_harm,
       r = r, tol = tol
     )
-    power <- subset(ans_h1, bound == "upper" & analysis == n_analysis)$probability
-    1 - beta - power
   }
 
-  # use root finding with the above function to find needed sample size
-  # inflation to achieve the desired power
-  inflation_factor <- tryCatch(
-    uniroot(errbeta, lower = min_x, upper = max_x, check.conv = TRUE)$root,
-    error = function(e) stop("solution not found (", e$message, ")")
+  # use root finding on the difference from targeted power to find the needed
+  # sample size inflation; the H1 result at the root comes back with it
+  sol <- uniroot_result(
+    fn = h1_power,
+    obj = function(h1) power_gap(h1, beta, n_analysis),
+    interval = c(min_x, max_x), check.conv = TRUE
   )
+  inflation_factor <- sol$root
+  ans_h1 <- sol$value
 
   # Return the output ----
   # calculate the probability under H0
@@ -421,4 +418,9 @@ gs_design_npe <- function(
   class(ans) <- c("gs_design_npe", class(ans))
 
   return(ans)
+}
+
+# shortfall of upper-bound power at the final analysis from targeted power (zero at target)
+power_gap <- function(h1, beta, n_analysis) {
+  1 - beta - subset(h1, bound == "upper" & analysis == n_analysis)$probability
 }

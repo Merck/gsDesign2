@@ -1,12 +1,14 @@
 # gsDesign2 1.3.0
 
 - `gs_power_ahr()` now calculates the spending time as `gs_design_ahr()` does and returns it in the column `spending_time` in the bounds table. Furthermore, `to_integer()` no longer removes the column `spending_time` from the bounds table (#688, thanks to @jdblischak).
-- `gs_update_ahr()` no longer reports sample size (`n`) in updated analysis tables or their default summaries, consistent with `gsDesign` (#677).
-- `gs_update_ahr()` gains `test_upper`, `test_lower`, and `test_harm` arguments so that the boundaries tested at each analysis can be changed when updating a design. It now also carries the harm bound through the update, drops bounds that are not tested at an analysis, and supports changing the number of analyses (taken from `event_tbl`) so the updated monitoring schedule can differ from the original design.
+- `to_integer()` now preserves upper-only designs instead of introducing a lower (futility) bound when converting single-analysis designs such as `gs_design_ahr()` to integer sample sizes and event counts (#691, thanks to @LittleBeannie).
+- `gs_update_ahr()` no longer reports sample size (`n`) in updated analysis tables or their default summaries, consistent with `gsDesign` (#677, thanks to @LittleBeannie).
+- `gs_update_ahr()` gains `test_upper`, `test_lower`, and `test_harm` arguments so that the boundaries tested at each analysis can be changed when updating a design. It now also carries the harm bound through the update, drops bounds that are not tested at an analysis, and supports changing the number of analyses (taken from `event_tbl`) so the updated monitoring schedule can differ from the original design (#676, thanks to @yihui and @LittleBeannie).
 - `gs_update_ahr()` no longer errors with "missing value where TRUE/FALSE needed" when an analysis is added beyond the original design and a boundary is a fixed numeric par vector (e.g. the `-Inf` futility bound of an efficacy-only design). Such par vectors are now extended (or truncated, when analyses are deleted) to the updated number of analyses. The new `lower` and `lpar` arguments let users specify the lower bound of the updated design explicitly. `gs_update_ahr()` also now errors when `ustime`, `lstime`, `test_upper`, `test_lower`, or `test_harm` do not match the updated number of analyses.
 - `ppwe()` gains `stratum` and `stratum_prev` arguments, so it can compute the marginal (population-level) survival or CDF of a *stratified* piecewise exponential distribution, as the prevalence-weighted mixture of the per-stratum curves. A mixture of exponentials is not exponential, so the marginal curve has to be averaged on the survival scale instead of by pooling the per-stratum failure rates (#680, thanks to @yihui).
-- The objects returned by `gs_design_npe()` and `gs_power_npe()` are now assigned a unique class.
-- `to_integer()` now retains the harm boundary (`harm`, `hpar`, `test_harm`) when converting an AHR group sequential design to integer events, instead of silently dropping it.
+- The objects returned by `gs_design_npe()` and `gs_power_npe()` are now assigned a unique class (#671, thanks to @jdblischak).
+- `to_integer()` now retains the harm boundary (`harm`, `hpar`, `test_harm`) when converting an AHR group sequential design to integer events, instead of silently dropping it (673, thanks to @yihui).
+- `expected_time()`, `gs_design_npe()`, `gs_design_wlr()`, and `gs_design_combo()` now return results at the root found by `uniroot()`. R-devel's `uniroot()` no longer re-evaluates the function at the root, so these functions could return values for the last trial point instead (#690, thanks to @yihui).
 
 ## Major changes
 
