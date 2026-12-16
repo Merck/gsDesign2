@@ -465,11 +465,16 @@ gs_update_ahr <- function(
              `nominal p` = pnorm(-z)) |>
       left_join(x_updated_h1 |>
                   select(analysis, bound, z, probability)) |>
-      select(analysis, bound, probability, probability0, z, `~hr at bound`, `nominal p`) |>
-      # drop bounds that are not tested at an analysis (infinite z), consistent
-      # with gs_power_ahr()/gs_design_ahr()
-      filter(!is.infinite(z))
+      select(analysis, bound, probability, probability0, z, `~hr at bound`, `nominal p`)
   )
+
+  # Remove hack once gsDesign2/simtrial/Shiny apps are synced on the behavior
+  # of returning skipped bounds
+  if (!xfun::check_old_package('simtrial', '1.1.0')) {
+    # drop bounds that are not tested at an analysis (infinite z), consistent
+    # with gs_power_ahr()/gs_design_ahr()
+    ans$bound <- ans$bound |> filter(!is.infinite(z))
+  }
 
   ans$analysis <- data.frame(
     analysis = 1:n_analysis,
