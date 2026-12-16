@@ -64,5 +64,5 @@ Other contributors:
 
 - Dickson Wanjau <dickson.wanjau@merck.com> \[contributor\]
 
-- Merck & Co., Inc., Rahway, NJ, USA and its affiliates
-  ([ROR](https://ror.org/02891sr49)) \[copyright holder\]
+- Merck & Co., Inc., Rahway, NJ, USA and its affiliates (ROR: 02891sr49,
+  `https://ror.org/02891sr49`) \[copyright holder\]
