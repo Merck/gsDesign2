@@ -2,6 +2,8 @@
 
 ## gsDesign2 1.3.0
 
+CRAN release: 2026-12-17
+
 - [`gs_power_ahr()`](https://merck.github.io/gsDesign2/reference/gs_power_ahr.md)
   now calculates the spending time as
   [`gs_design_ahr()`](https://merck.github.io/gsDesign2/reference/gs_design_ahr.md)
