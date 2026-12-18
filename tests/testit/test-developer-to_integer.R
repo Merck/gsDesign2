@@ -1,3 +1,9 @@
+assert("to_integer.gs_design preserves upper-only bounds", {
+  x <- gs_design_ahr()
+  xi <- to_integer(x)
+  (xi$bound$bound %==% x$bound$bound)
+})
+
 assert("The IA nominal p-value is the same as the IA alpha spending.", {
   x <- gs_design_ahr(
     upper = gs_spending_bound,
@@ -328,4 +334,19 @@ assert("to_integer.gs_design retains the harm bound (test.type 7/8 equivalent)",
   # Cumulative harm crossing under H0 at the final analysis matches the input
   harm_h0 <- result$bound$probability0[result$bound$bound == "harm"]
   (abs(max(harm_h0) - 0.05) < 1e-6)
+})
+
+assert("to_integer() maintains column spending_time for AHR designs", {
+  x <- gs_design_ahr()
+  xint <- to_integer(x)
+
+  ("spending_time" %in% colnames(x$bound))
+  ("spending_time" %in% colnames(xint$bound))
+  (x$bound$spending_time == xint$bound$spending_time)
+
+  ("Spending time" %in% colnames(summary(x, display_spending_time = TRUE)))
+  ("Spending time" %in% colnames(summary(xint, display_spending_time = TRUE)))
+
+  (!"Spending time" %in% colnames(summary(x, display_spending_time = FALSE)))
+  (!"Spending time" %in% colnames(summary(xint, display_spending_time = FALSE)))
 })
